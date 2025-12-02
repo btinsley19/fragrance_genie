@@ -21,7 +21,7 @@ struct QuizResultsView: View {
             ZStack {
                 // Background gradient
                 LinearGradient(
-                    colors: [Color.purple.opacity(0.1), Color.blue.opacity(0.1)],
+                    colors: [Color.appMaroon(opacity: 0.05), Color.gray.opacity(0.05)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
@@ -32,12 +32,11 @@ struct QuizResultsView: View {
                         // Header
                         VStack(spacing: 12) {
                             Text("Your Perfect Matches")
-                                .font(.largeTitle)
-                                .fontWeight(.bold)
+                                .font(.appLargeTitle)
                                 .multilineTextAlignment(.center)
                             
                             Text("Based on your preferences, here are your top 5 fragrance recommendations")
-                                .font(.subheadline)
+                                .font(.appSubheadline)
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal)
@@ -49,7 +48,7 @@ struct QuizResultsView: View {
                             VStack(spacing: 16) {
                                 Image(systemName: "sparkles")
                                     .font(.system(size: 50))
-                                    .foregroundColor(.purple)
+                                    .foregroundColor(.appMaroon)
                                 
                                 Text("No recommendations found")
                                     .font(.headline)
@@ -79,7 +78,7 @@ struct QuizResultsView: View {
                                     VStack(spacing: 8) {
                                         Image(systemName: "lock.fill")
                                             .font(.title)
-                                            .foregroundColor(.purple)
+                                            .foregroundColor(.appMaroon)
                                         
                                         Text("Create an account to save your results")
                                             .font(.headline)
@@ -91,7 +90,7 @@ struct QuizResultsView: View {
                                             .multilineTextAlignment(.center)
                                     }
                                     .padding()
-                                    .background(Color.purple.opacity(0.1))
+                                    .background(Color.appMaroon.opacity(0.1))
                                     .cornerRadius(12)
                                     
                                     Button(action: {
@@ -102,7 +101,7 @@ struct QuizResultsView: View {
                                             .foregroundColor(.white)
                                             .frame(maxWidth: .infinity)
                                             .padding()
-                                            .background(Color.purple)
+                                            .background(Color.appMaroon)
                                             .cornerRadius(12)
                                     }
                                     
@@ -111,7 +110,7 @@ struct QuizResultsView: View {
                                     }) {
                                         Text("Log In if you already have account")
                                             .font(.subheadline)
-                                            .foregroundColor(.purple)
+                                            .foregroundColor(.appMaroon)
                                     }
                                 }
                                 .padding(.horizontal, 20)
@@ -133,7 +132,7 @@ struct QuizResultsView: View {
                                     .foregroundColor(.white)
                                     .frame(maxWidth: .infinity)
                                     .padding()
-                                    .background(isGeneratingImage ? Color.purple.opacity(0.7) : Color.purple)
+                                    .background(isGeneratingImage ? Color.appMaroon.opacity(0.7) : Color.appMaroon)
                                     .cornerRadius(12)
                                 }
                                 .disabled(isGeneratingImage)
@@ -147,10 +146,10 @@ struct QuizResultsView: View {
                                 }) {
                                     Text("Done")
                                         .font(.headline)
-                                        .foregroundColor(.purple)
+                                        .foregroundColor(.appMaroon)
                                         .frame(maxWidth: .infinity)
                                         .padding()
-                                        .background(Color.purple.opacity(0.1))
+                                        .background(Color.appMaroon.opacity(0.1))
                                         .cornerRadius(12)
                                 }
                             }
@@ -420,7 +419,7 @@ struct FragranceRecommendationCard: View {
             // Rank badge
             ZStack {
                 Circle()
-                    .fill(Color.purple)
+                    .fill(Color.appMaroon)
                     .frame(width: 40, height: 40)
                 
                 Text("\(rank)")
@@ -462,10 +461,10 @@ struct FragranceRecommendationCard: View {
                     Text(fragrance.priceTierDisplay)
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundColor(.purple)
+                        .foregroundColor(.appMaroon)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Color.purple.opacity(0.1))
+                        .background(Color.appMaroon.opacity(0.1))
                         .cornerRadius(6)
                     
                     // Rating

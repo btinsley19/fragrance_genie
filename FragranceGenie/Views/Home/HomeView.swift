@@ -14,7 +14,7 @@ struct HomeView: View {
             ZStack {
                 // Background gradient
                 LinearGradient(
-                    colors: [Color.purple.opacity(0.1), Color.blue.opacity(0.1)],
+                    colors: [Color.appMaroon(opacity: 0.05), Color.gray.opacity(0.05)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
@@ -25,16 +25,15 @@ struct HomeView: View {
                         // Welcome header
                         VStack(spacing: 8) {
                             Text("Welcome to Fragrance Genie")
-                                .font(.largeTitle)
-                                .fontWeight(.bold)
+                                .font(.appLargeTitle)
                             
                             if let user = authService.currentUser {
                                 Text("Hello, \(user.email.components(separatedBy: "@").first ?? "there")")
-                                    .font(.subheadline)
+                                    .font(.appSubheadline)
                                     .foregroundColor(.secondary)
                             }
                         }
-                        .padding(.top, 20)
+                        .padding(.top, 16)
                         
                         // Main content based on quiz state
                         if isLoadingQuiz {
@@ -56,7 +55,7 @@ struct HomeView: View {
                     .padding(.horizontal, 20)
                 }
             }
-            .navigationTitle("Home")
+            // .navigationTitle("Home")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
@@ -101,16 +100,15 @@ struct HomeView: View {
     private var noQuizView: some View {
         VStack(spacing: 20) {
             Image(systemName: "sparkles")
-                .font(.system(size: 60))
-                .foregroundColor(.purple)
+                .font(.system(size: 56))
+                .foregroundColor(.appMaroon)
             
             Text("Discover Your Perfect Scent")
-                .font(.title2)
-                .fontWeight(.bold)
+                .font(.appTitle2)
                 .multilineTextAlignment(.center)
             
             Text("Take our quick quiz to get personalized fragrance recommendations tailored just for you")
-                .font(.subheadline)
+                .font(.appSubheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
@@ -122,30 +120,29 @@ struct HomeView: View {
                     Image(systemName: "sparkles")
                     Text("Start Quiz")
                 }
-                .font(.headline)
+                .font(.appHeadline)
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.purple)
-                .cornerRadius(12)
+                .padding(.vertical, 14)
+                .background(Color.appMaroon)
+                .cornerRadius(10)
             }
-            .padding(.horizontal, 40)
+            .padding(.horizontal, 32)
             .padding(.top, 8)
         }
-        .padding(.vertical, 60)
+        .padding(.vertical, 48)
         .frame(maxWidth: .infinity)
-        .background(Color.white.opacity(0.5))
-        .cornerRadius(20)
+        .background(Color.white.opacity(0.6))
+        .cornerRadius(16)
     }
     
     // MARK: - Recommendations View
     
     private var recommendationsView: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("Your Recommendations")
-                    .font(.title2)
-                    .fontWeight(.bold)
+                    .font(.appTitle2)
                 
                 Spacer()
                 
@@ -153,13 +150,13 @@ struct HomeView: View {
                     showQuiz = true
                 }) {
                     Text("Retake Quiz")
-                        .font(.subheadline)
-                        .foregroundColor(.purple)
+                        .font(.appSubheadline)
+                        .foregroundColor(.appMaroon)
                 }
             }
             
             Text("Based on your latest quiz")
-                .font(.subheadline)
+                .font(.appSubheadline)
                 .foregroundColor(.secondary)
             
             VStack(spacing: 12) {
@@ -174,21 +171,20 @@ struct HomeView: View {
                 }
             }
         }
-        .padding()
-        .background(Color.white.opacity(0.5))
-        .cornerRadius(20)
+        .padding(16)
+        .background(Color.white.opacity(0.6))
+        .cornerRadius(16)
     }
     
     // MARK: - Trending Section
     
     private var trendingSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             Text("Trending Scents")
-                .font(.title2)
-                .fontWeight(.bold)
+                .font(.appTitle2)
             
             Text("Most popular fragrances right now")
-                .font(.subheadline)
+                .font(.appSubheadline)
                 .foregroundColor(.secondary)
             
             if isLoadingTrending {
@@ -224,9 +220,9 @@ struct HomeView: View {
                 }
             }
         }
-        .padding()
-        .background(Color.white.opacity(0.5))
-        .cornerRadius(20)
+        .padding(16)
+        .background(Color.white.opacity(0.6))
+        .cornerRadius(16)
     }
     
     // MARK: - Helper Methods
@@ -316,12 +312,12 @@ struct TrendingFragranceCard: View {
                 HStack(spacing: 6) {
                     // Price tier
                     Text(fragrance.priceTierDisplay)
-                        .font(.caption2)
+                        .font(.appCaption)
                         .fontWeight(.semibold)
-                        .foregroundColor(.purple)
+                        .foregroundColor(.appMaroon)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Color.purple.opacity(0.1))
+                        .background(Color.appMaroon(opacity: 0.15))
                         .cornerRadius(4)
                     
                     // Rating
@@ -357,11 +353,11 @@ struct FragranceHomeCard: View {
             // Rank badge
             ZStack {
                 Circle()
-                    .fill(Color.purple)
-                    .frame(width: 36, height: 36)
+                    .fill(Color.appMaroon)
+                    .frame(width: 34, height: 34)
                 
                 Text("\(rank)")
-                    .font(.headline)
+                    .font(.appHeadline)
                     .fontWeight(.bold)
                     .foregroundColor(.white)
             }
@@ -386,23 +382,23 @@ struct FragranceHomeCard: View {
             // Fragrance info
             VStack(alignment: .leading, spacing: 6) {
                 Text(fragrance.name)
-                    .font(.headline)
+                    .font(.appHeadline)
                     .lineLimit(1)
                 
                 Text(fragrance.brand)
-                    .font(.subheadline)
+                    .font(.appSubheadline)
                     .foregroundColor(.secondary)
                     .lineLimit(1)
                 
                 HStack(spacing: 8) {
                     // Price tier
                     Text(fragrance.priceTierDisplay)
-                        .font(.caption)
+                        .font(.appCaption)
                         .fontWeight(.semibold)
-                        .foregroundColor(.purple)
+                        .foregroundColor(.appMaroon)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
-                        .background(Color.purple.opacity(0.1))
+                        .background(Color.appMaroon(opacity: 0.15))
                         .cornerRadius(5)
                     
                     // Rating
@@ -425,10 +421,10 @@ struct FragranceHomeCard: View {
                 .foregroundColor(.secondary)
                 .font(.caption)
         }
-        .padding()
+        .padding(14)
         .background(Color.white)
-        .cornerRadius(12)
-        .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
+        .cornerRadius(10)
+        .shadow(color: Color.black.opacity(0.06), radius: 4, x: 0, y: 2)
     }
 }
 

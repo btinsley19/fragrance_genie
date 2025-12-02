@@ -19,7 +19,7 @@ struct FragranceDetailView: View {
                         Rectangle()
                             .fill(
                                 LinearGradient(
-                                    colors: [Color.purple.opacity(0.3), Color.blue.opacity(0.3)],
+                                    colors: [Color.appMaroon(opacity: 0.2), Color.gray.opacity(0.2)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )
@@ -37,7 +37,7 @@ struct FragranceDetailView: View {
                         Rectangle()
                             .fill(
                                 LinearGradient(
-                                    colors: [Color.purple.opacity(0.3), Color.blue.opacity(0.3)],
+                                    colors: [Color.appMaroon(opacity: 0.2), Color.gray.opacity(0.2)],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
                                 )
@@ -66,14 +66,13 @@ struct FragranceDetailView: View {
                     // Header Info
                     VStack(alignment: .leading, spacing: 12) {
                         Text(fragrance.name)
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
+                            .font(.appLargeTitle)
                             .lineLimit(nil)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         
                         Text(fragrance.brand)
-                            .font(.title2)
+                            .font(.appTitle2)
                             .foregroundColor(.secondary)
                             .lineLimit(nil)
                             .fixedSize(horizontal: false, vertical: true)
@@ -86,16 +85,16 @@ struct FragranceDetailView: View {
                                     Image(systemName: "star.fill")
                                         .foregroundColor(.yellow)
                                     Text(String(format: "%.1f", rating))
-                                        .font(.headline)
+                                        .font(.appHeadline)
                                 }
                             }
                             
                             Text(fragrance.priceTierDisplay)
-                                .font(.headline)
-                                .foregroundColor(.purple)
+                                .font(.appHeadline)
+                                .foregroundColor(.appMaroon)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
-                                .background(Color.purple.opacity(0.1))
+                                .background(Color.appMaroon(opacity: 0.15))
                                 .cornerRadius(8)
                             
                             if let gender = fragrance.gender {
@@ -130,12 +129,12 @@ struct FragranceDetailView: View {
                                 }
                                 Text(isSaved ? "Saved" : "Save")
                             }
-                            .font(.headline)
+                            .font(.appHeadline)
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(isSaved ? Color.purple : Color.gray)
-                            .cornerRadius(12)
+                            .padding(.vertical, 14)
+                            .background(isSaved ? Color.appMaroon : Color.gray)
+                            .cornerRadius(10)
                         }
                         .disabled(isLoadingSaved)
                         
@@ -146,12 +145,12 @@ struct FragranceDetailView: View {
                                     Image(systemName: "cart")
                                     Text("Buy Now")
                                 }
-                                .font(.headline)
+                                .font(.appHeadline)
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.purple)
-                                .cornerRadius(12)
+                                .padding(.vertical, 14)
+                                .background(Color.appMaroon)
+                                .cornerRadius(10)
                             }
                         }
                     }
@@ -161,11 +160,10 @@ struct FragranceDetailView: View {
                     if let description = fragrance.description {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("About")
-                                .font(.title3)
-                                .fontWeight(.bold)
+                                .font(.appTitle3)
                             
                             Text(description)
-                                .font(.body)
+                                .font(.appBody)
                                 .foregroundColor(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -176,10 +174,9 @@ struct FragranceDetailView: View {
                     
                     // Notes Section
                     if !fragrance.topNotes.isEmpty || !fragrance.middleNotes.isEmpty || !fragrance.baseNotes.isEmpty {
-                        VStack(alignment: .leading, spacing: 16) {
+                        VStack(alignment: .leading, spacing: 14) {
                             Text("Fragrance Notes")
-                                .font(.title3)
-                                .fontWeight(.bold)
+                                .font(.appTitle3)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             
                             if !fragrance.topNotes.isEmpty {
@@ -201,18 +198,17 @@ struct FragranceDetailView: View {
                     if !fragrance.accords.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("Accords")
-                                .font(.title3)
-                                .fontWeight(.bold)
+                                .font(.appTitle3)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 80), spacing: 8)], spacing: 8) {
                                 ForEach(fragrance.accords, id: \.self) { accord in
                                     Text(accord.capitalized)
-                                        .font(.subheadline)
-                                        .foregroundColor(.purple)
+                                        .font(.appSubheadline)
+                                        .foregroundColor(.appMaroon)
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 6)
-                                        .background(Color.purple.opacity(0.1))
+                                        .background(Color.appMaroon(opacity: 0.15))
                                         .cornerRadius(8)
                                 }
                             }
@@ -285,13 +281,13 @@ struct NoteSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.headline)
+                .font(.appHeadline)
                 .foregroundColor(.secondary)
             
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 80), spacing: 8)], spacing: 8) {
                 ForEach(notes, id: \.self) { note in
                     Text(note)
-                        .font(.subheadline)
+                        .font(.appSubheadline)
                         .foregroundColor(.primary)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)

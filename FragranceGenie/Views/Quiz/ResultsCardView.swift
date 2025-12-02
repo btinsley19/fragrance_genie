@@ -16,8 +16,8 @@ struct ResultsCardView: View {
             // Background gradient
             LinearGradient(
                 colors: [
-                    Color(red: 0.4, green: 0.2, blue: 0.8), // Purple
-                    Color(red: 0.2, green: 0.4, blue: 0.9)  // Blue
+                    Color.appMaroon,
+                    Color(red: 0.25, green: 0.1, blue: 0.08)  // Darker maroon
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
@@ -180,7 +180,7 @@ struct RecommendationRowCard: View {
                 
                 Text("\(rank)")
                     .font(.system(size: 28, weight: .bold))
-                    .foregroundColor(Color(red: 0.4, green: 0.2, blue: 0.8))
+                    .foregroundColor(Color.appMaroon)
             }
             
             // Fragrance image - use AsyncImage for better loading

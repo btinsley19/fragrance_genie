@@ -11,7 +11,7 @@ struct SavedListView: View {
             ZStack {
                 // Background gradient
                 LinearGradient(
-                    colors: [Color.purple.opacity(0.1), Color.blue.opacity(0.1)],
+                    colors: [Color.appMaroon(opacity: 0.05), Color.gray.opacity(0.05)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
@@ -50,15 +50,14 @@ struct SavedListView: View {
     private var emptyStateView: some View {
         VStack(spacing: 20) {
             Image(systemName: "bookmark")
-                .font(.system(size: 60))
-                .foregroundColor(.purple.opacity(0.6))
+                .font(.system(size: 56))
+                .foregroundColor(.appMaroon.opacity(0.6))
             
             Text("No Saved Fragrances")
-                .font(.title2)
-                .fontWeight(.bold)
+                .font(.appTitle2)
             
             Text("Start exploring and save your favorite fragrances to see them here")
-                .font(.subheadline)
+                .font(.appSubheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
@@ -126,24 +125,24 @@ struct SavedFragranceCard: View {
             // Fragrance info
             VStack(alignment: .leading, spacing: 8) {
                 Text(fragrance.name)
-                    .font(.headline)
+                    .font(.appHeadline)
                     .lineLimit(2)
                     .foregroundColor(.primary)
                 
                 Text(fragrance.brand)
-                    .font(.subheadline)
+                    .font(.appSubheadline)
                     .foregroundColor(.secondary)
                     .lineLimit(1)
                 
                 HStack(spacing: 8) {
                     // Price tier
                     Text(fragrance.priceTierDisplay)
-                        .font(.caption)
+                        .font(.appCaption)
                         .fontWeight(.semibold)
-                        .foregroundColor(.purple)
+                        .foregroundColor(.appMaroon)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
-                        .background(Color.purple.opacity(0.1))
+                        .background(Color.appMaroon(opacity: 0.15))
                         .cornerRadius(5)
                     
                     // Rating

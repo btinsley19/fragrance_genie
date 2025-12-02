@@ -26,15 +26,14 @@ struct SignUpView: View {
                 // Header
                 VStack(spacing: 8) {
                     Text("Create Account")
-                        .font(.largeTitle)
-                        .fontWeight(.bold)
+                        .font(.appLargeTitle)
                     
                     Text("Join Fragrance Genie")
-                        .font(.subheadline)
+                        .font(.appSubheadline)
                         .foregroundColor(.secondary)
                 }
-                .padding(.top, 40)
-                .padding(.bottom, 40)
+                .padding(.top, 36)
+                .padding(.bottom, 36)
                 
                 // Form
                 VStack(spacing: 20) {
@@ -111,11 +110,11 @@ struct SignUpView: View {
                                 .frame(height: 50)
                         } else {
                             Text("Sign Up")
-                                .font(.headline)
+                                .font(.appHeadline)
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 50)
-                                .background(isFormValid ? Color.blue : Color.gray)
+                                .background(isFormValid ? Color.appMaroon : Color.gray)
                                 .cornerRadius(10)
                         }
                     }
@@ -131,11 +130,11 @@ struct SignUpView: View {
                         Image(systemName: "sparkles")
                         Text("Take Quiz")
                     }
-                    .font(.headline)
-                    .foregroundColor(.purple)
+                    .font(.appHeadline)
+                    .foregroundColor(.appMaroon)
                     .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.purple.opacity(0.1))
+                    .padding(.vertical, 14)
+                    .background(Color.appMaroon(opacity: 0.15))
                     .cornerRadius(10)
                 }
                 .padding(.horizontal, 24)

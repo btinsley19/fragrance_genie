@@ -24,7 +24,7 @@ struct QuizView: View {
             ZStack {
                 // Background gradient
                 LinearGradient(
-                    colors: [Color.purple.opacity(0.1), Color.blue.opacity(0.1)],
+                    colors: [Color.appMaroon(opacity: 0.05), Color.gray.opacity(0.05)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
@@ -33,8 +33,8 @@ struct QuizView: View {
                 VStack(spacing: 0) {
                     // Progress indicator
                     ProgressView(value: progressValue)
-                        .progressViewStyle(LinearProgressViewStyle(tint: .purple))
-                        .padding(.horizontal)
+                        .progressViewStyle(LinearProgressViewStyle(tint: .appMaroon))
+                        .padding(.horizontal, 20)
                         .padding(.top, 8)
                     
                     // Step content
@@ -43,17 +43,16 @@ struct QuizView: View {
                             // Title and description
                             VStack(spacing: 8) {
                                 Text(stepTitle)
-                                    .font(.largeTitle)
-                                    .fontWeight(.bold)
+                                    .font(.appLargeTitle)
                                     .multilineTextAlignment(.center)
                                 
                                 Text(stepDescription)
-                                    .font(.subheadline)
+                                    .font(.appSubheadline)
                                     .foregroundColor(.secondary)
                                     .multilineTextAlignment(.center)
                                     .padding(.horizontal)
                             }
-                            .padding(.top, 32)
+                            .padding(.top, 28)
                             
                             // Selection content based on step
                             switch currentStep {
@@ -75,12 +74,12 @@ struct QuizView: View {
                         if currentStep != .feelings {
                             Button(action: previousStep) {
                                 Text("Back")
-                                    .font(.headline)
+                                    .font(.appHeadline)
                                     .foregroundColor(.primary)
                                     .frame(maxWidth: .infinity)
-                                    .padding()
-                                    .background(Color.gray.opacity(0.2))
-                                    .cornerRadius(12)
+                                    .padding(.vertical, 14)
+                                    .background(Color.gray.opacity(0.15))
+                                    .cornerRadius(10)
                             }
                         }
                         
@@ -91,19 +90,19 @@ struct QuizView: View {
                                         .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                 } else {
                                     Text(currentStep == .budget ? "Get Recommendations" : "Continue")
-                                        .font(.headline)
+                                        .font(.appHeadline)
                                 }
                             }
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(canProceed ? Color.purple : Color.gray)
-                            .cornerRadius(12)
+                            .padding(.vertical, 14)
+                            .background(canProceed ? Color.appMaroon : Color.gray)
+                            .cornerRadius(10)
                         }
                         .disabled(!canProceed || quizService.isLoading)
                     }
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 20)
+                    .padding(.bottom, 16)
                 }
             }
             .navigationTitle("Find Your Scent")
@@ -329,16 +328,16 @@ struct FeelingCard: View {
         Button(action: action) {
             VStack(spacing: 8) {
                 Text(feeling.displayName)
-                    .font(.headline)
+                    .font(.appHeadline)
                     .foregroundColor(isSelected ? .white : .primary)
             }
-            .frame(height: 80)
+            .frame(height: 76)
             .frame(maxWidth: .infinity)
-            .background(isSelected ? Color.purple : Color.gray.opacity(0.1))
-            .cornerRadius(12)
+            .background(isSelected ? Color.appMaroon : Color.gray.opacity(0.1))
+            .cornerRadius(10)
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(isSelected ? Color.purple : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(isSelected ? Color.appMaroon : Color.clear, lineWidth: 1.5)
             )
         }
         .buttonStyle(PlainButtonStyle())
@@ -356,16 +355,16 @@ struct ScentFamilyCard: View {
         Button(action: action) {
             VStack(spacing: 8) {
                 Text(family.displayName)
-                    .font(.headline)
+                    .font(.appHeadline)
                     .foregroundColor(isSelected ? .white : .primary)
             }
-            .frame(height: 80)
+            .frame(height: 76)
             .frame(maxWidth: .infinity)
-            .background(isSelected ? Color.purple : Color.gray.opacity(0.1))
-            .cornerRadius(12)
+            .background(isSelected ? Color.appMaroon : Color.gray.opacity(0.1))
+            .cornerRadius(10)
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(isSelected ? Color.purple : Color.clear, lineWidth: 2)
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(isSelected ? Color.appMaroon : Color.clear, lineWidth: 1.5)
             )
         }
         .buttonStyle(PlainButtonStyle())
@@ -384,11 +383,11 @@ struct BudgetCard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(budget.displayName)
-                        .font(.headline)
+                        .font(.appHeadline)
                         .foregroundColor(isSelected ? .white : .primary)
                     
                     Text(budget.symbol)
-                        .font(.title2)
+                        .font(.appTitle2)
                         .fontWeight(.bold)
                         .foregroundColor(isSelected ? .white : .secondary)
                 }
@@ -398,20 +397,20 @@ struct BudgetCard: View {
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(.white)
-                        .font(.title2)
+                        .font(.appTitle2)
                 } else {
                     Image(systemName: "circle")
                         .foregroundColor(.gray)
-                        .font(.title3)
+                        .font(.appTitle3)
                 }
             }
-            .padding()
+            .padding(14)
             .frame(maxWidth: .infinity)
-            .background(isSelected ? Color.purple : Color.gray.opacity(0.1))
-            .cornerRadius(12)
+            .background(isSelected ? Color.appMaroon : Color.gray.opacity(0.1))
+            .cornerRadius(10)
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(isSelected ? Color.purple : Color.gray.opacity(0.3), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(isSelected ? Color.appMaroon : Color.gray.opacity(0.25), lineWidth: 1)
             )
         }
         .buttonStyle(PlainButtonStyle())

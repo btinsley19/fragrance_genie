@@ -40,7 +40,7 @@ struct SearchView: View {
             ZStack {
                 // Background gradient
                 LinearGradient(
-                    colors: [Color.purple.opacity(0.1), Color.blue.opacity(0.1)],
+                    colors: [Color.appMaroon(opacity: 0.05), Color.gray.opacity(0.05)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
@@ -229,7 +229,7 @@ struct SearchView: View {
         VStack(spacing: 20) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 60))
-                .foregroundColor(.purple.opacity(0.6))
+                .foregroundColor(.appMaroon.opacity(0.6))
             
             Text("Search Fragrances")
                 .font(.title2)
@@ -252,7 +252,7 @@ struct SearchView: View {
                 .foregroundColor(.white)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
-                .background(Color.purple)
+                .background(Color.appMaroon)
                 .cornerRadius(12)
             }
             .padding(.top, 8)
@@ -266,7 +266,7 @@ struct SearchView: View {
         VStack(spacing: 20) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 60))
-                .foregroundColor(.purple.opacity(0.6))
+                .foregroundColor(.appMaroon.opacity(0.6))
             
             Text("No Results Found")
                 .font(.title2)
@@ -288,7 +288,7 @@ struct SearchView: View {
                 }) {
                     Text("Clear All Filters")
                         .font(.headline)
-                        .foregroundColor(.purple)
+                        .foregroundColor(.appMaroon)
                 }
                 .padding(.top, 8)
             }
@@ -365,10 +365,10 @@ struct FilterChip: View {
                     .font(.system(size: 12))
             }
         }
-        .foregroundColor(.purple)
+        .foregroundColor(.appMaroon)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(Color.purple.opacity(0.1))
+        .background(Color.appMaroon.opacity(0.1))
         .cornerRadius(12)
     }
 }
@@ -529,10 +529,10 @@ struct SearchResultCard: View {
                     Text(fragrance.priceTierDisplay)
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundColor(.purple)
+                        .foregroundColor(.appMaroon)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
-                        .background(Color.purple.opacity(0.1))
+                        .background(Color.appMaroon.opacity(0.1))
                         .cornerRadius(5)
                     
                     // Rating
