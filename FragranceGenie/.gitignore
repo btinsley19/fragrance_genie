@@ -46,6 +46,10 @@ venv/
 env/
 ENV/
 
+# Python scripts with sensitive API keys
+scripts/import_fragrances.py
+scripts/analyze_accords.py
+
 # IDE
 .idea/
 .vscode/
