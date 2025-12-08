@@ -50,6 +50,10 @@ ENV/
 scripts/import_fragrances.py
 scripts/analyze_accords.py
 
+# Generated analysis files
+accords_analysis.txt
+scripts/accords_analysis.txt
+
 # IDE
 .idea/
 .vscode/

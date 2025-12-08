@@ -7,12 +7,13 @@ struct ProfileView: View {
     @State private var isLoading = false
     @State private var errorMessage: String?
     @State private var showError = false
-    @State private var notificationsEnabled = UserDefaults.standard.bool(forKey: "notifications_enabled")
     @State private var selectedImage: UIImage?
     @State private var selectedQuiz: Quiz?
     @State private var showImagePreview = false
     @State private var showShareSheet = false
     @State private var isDeleting = false
+    @State private var loadedQuizIds: Set<UUID> = [] // Track which quizzes have successfully loaded images
+    @State private var failedQuizIds: Set<UUID> = [] // Track which quizzes have failed to load images (after all retries)
     
     var body: some View {
         NavigationView {
@@ -60,12 +61,29 @@ struct ProfileView: View {
                                 GridItem(.flexible(), spacing: 12),
                                 GridItem(.flexible(), spacing: 12)
                             ], spacing: 12) {
-                                ForEach(quizHistory.filter { $0.generatedImageUrl != nil }) { quiz in
-                                    QuizImageCard(quiz: quiz) { image in
-                                        selectedImage = image
-                                        selectedQuiz = quiz
-                                        showImagePreview = true
-                                    }
+                                ForEach(quizHistory.filter { quiz in
+                                    // Show quizzes that have an image URL and haven't failed to load
+                                    quiz.generatedImageUrl != nil && !failedQuizIds.contains(quiz.id)
+                                }) { quiz in
+                                    QuizImageCard(
+                                        quiz: quiz,
+                                        onImageLoaded: {
+                                            // Track that this quiz's image loaded successfully
+                                            loadedQuizIds.insert(quiz.id)
+                                            // Remove from failed set if it was there
+                                            failedQuizIds.remove(quiz.id)
+                                        },
+                                        onImageFailed: {
+                                            // Track that this quiz's image failed to load (after all retries)
+                                            failedQuizIds.insert(quiz.id)
+                                        },
+                                        onTap: { image in
+                                            selectedImage = image
+                                            selectedQuiz = quiz
+                                            showImagePreview = true
+                                        }
+                                    )
+                                    .id(quiz.id) // Force refresh when quiz changes
                                 }
                             }
                             .padding(.horizontal)
@@ -78,45 +96,11 @@ struct ProfileView: View {
                             .font(.headline)
                             .padding(.horizontal)
                         
+                        // Privacy Policy Link
                         VStack(spacing: 0) {
-                            // Notifications Toggle
-                            HStack {
-                                Label("Notifications", systemImage: "bell.fill")
-                                    .foregroundColor(.primary)
-                                Spacer()
-                                Toggle("", isOn: $notificationsEnabled)
-                                    .labelsHidden()
-                                    .onChange(of: notificationsEnabled) { newValue in
-                                        UserDefaults.standard.set(newValue, forKey: "notifications_enabled")
-                                    }
-                            }
-                            .padding()
-                            .background(Color(.systemBackground))
-                            
-                            Divider()
-                                .padding(.leading)
-                            
-                            // Privacy Policy Link
-                            NavigationLink(destination: WebView(url: URL(string: "https://www.example.com/privacy-policy")!)) {
+                            NavigationLink(destination: WebView(url: URL(string: "https://btinsley19.github.io/Privacy/")!)) {
                                 HStack {
                                     Label("Privacy Policy", systemImage: "hand.raised.fill")
-                                        .foregroundColor(.primary)
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
-                                .padding()
-                                .background(Color(.systemBackground))
-                            }
-                            
-                            Divider()
-                                .padding(.leading)
-                            
-                            // Terms and Conditions Link
-                            NavigationLink(destination: WebView(url: URL(string: "https://www.example.com/terms-and-conditions")!)) {
-                                HStack {
-                                    Label("Terms and Conditions", systemImage: "doc.text.fill")
                                         .foregroundColor(.primary)
                                     Spacer()
                                     Image(systemName: "chevron.right")
@@ -199,6 +183,12 @@ struct ProfileView: View {
             } message: {
                 Text(errorMessage ?? "An unknown error occurred")
             }
+            .onAppear {
+                loadQuizHistory()
+            }
+            .refreshable {
+                loadQuizHistory()
+            }
         }
     }
     
@@ -209,6 +199,9 @@ struct ProfileView: View {
                 let quizzes = try await quizService.fetchQuizHistory()
                 await MainActor.run {
                     quizHistory = quizzes
+                    // Reset loaded and failed quiz IDs - they will be repopulated as images load
+                    loadedQuizIds.removeAll()
+                    failedQuizIds.removeAll()
                     isLoading = false
                 }
             } catch {
@@ -263,9 +256,13 @@ struct ProfileView: View {
 // MARK: - Quiz Image Card
 struct QuizImageCard: View {
     let quiz: Quiz
+    let onImageLoaded: () -> Void // Callback when image successfully loads
+    let onImageFailed: () -> Void // Callback when image fails to load (after all retries)
     let onTap: (UIImage) -> Void
     @State private var image: UIImage?
     @State private var isLoading = true
+    @State private var hasFailed = false
+    @State private var retryCount = 0
     
     var body: some View {
         Button(action: {
@@ -287,14 +284,8 @@ struct QuizImageCard: View {
                         .clipped()
                         .cornerRadius(12)
                 } else {
-                    VStack(spacing: 8) {
-                        Image(systemName: "photo")
-                            .font(.title2)
-                            .foregroundColor(.secondary)
-                        Text("Image not found")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
+                    // Still loading or failed - show loading indicator
+                    ProgressView()
                 }
                 
                 // Date overlay
@@ -324,9 +315,21 @@ struct QuizImageCard: View {
     
     private func loadImage() {
         guard let imageUrl = quiz.generatedImageUrl else {
+            print("⚠️ QuizImageCard: No generatedImageUrl for quiz \(quiz.id)")
             isLoading = false
+            hasFailed = true
             return
         }
+        
+        // If we've already failed multiple times, don't retry
+        if retryCount >= 3 {
+            print("❌ QuizImageCard: Max retries reached for quiz \(quiz.id)")
+            isLoading = false
+            hasFailed = true
+            return
+        }
+        
+        print("📸 QuizImageCard: Loading image from: \(imageUrl) (attempt \(retryCount + 1))")
         
         // Handle HTTP/HTTPS URLs (legacy format or public bucket URLs)
         // Also handle file paths (new format: stored as paths, not URLs)
@@ -334,21 +337,23 @@ struct QuizImageCard: View {
             // If it's a URL or a file path (doesn't contain ://), use StorageService
             Task {
                 do {
+                    print("📥 QuizImageCard: Attempting to download from StorageService...")
                     if let loadedImage = try await StorageService.shared.downloadImage(from: imageUrl) {
+                        print("✅ QuizImageCard: Successfully loaded image")
                         await MainActor.run {
                             image = loadedImage
                             isLoading = false
+                            hasFailed = false
+                            onImageLoaded() // Notify parent that image loaded successfully
                         }
                     } else {
-                        await MainActor.run {
-                            isLoading = false
-                        }
+                        print("❌ QuizImageCard: downloadImage returned nil")
+                        await handleLoadFailure()
                     }
                 } catch {
-                    print("Failed to load image from StorageService: \(error)")
-                    await MainActor.run {
-                        isLoading = false
-                    }
+                    print("❌ QuizImageCard: Failed to load image from StorageService: \(error)")
+                    print("   Error details: \(error.localizedDescription)")
+                    await handleLoadFailure()
                 }
             }
             return
@@ -356,36 +361,88 @@ struct QuizImageCard: View {
         
         // Handle file:// URLs (legacy local storage)
         if imageUrl.hasPrefix("file://") {
+            print("📁 QuizImageCard: Attempting to load from file:// URL")
             if let url = URL(string: imageUrl),
                let imageData = try? Data(contentsOf: url),
                let loadedImage = UIImage(data: imageData) {
+                print("✅ QuizImageCard: Successfully loaded from file:// URL")
                 image = loadedImage
                 isLoading = false
+                hasFailed = false
+                onImageLoaded() // Notify parent that image loaded successfully
                 return
+            } else {
+                print("❌ QuizImageCard: Failed to load from file:// URL")
             }
         }
         
         // Try to extract file path and load directly (legacy local storage)
         if let url = URL(string: imageUrl) {
             let filePath = url.path
+            print("📁 QuizImageCard: Attempting to load from path: \(filePath)")
             if let imageData = try? Data(contentsOf: URL(fileURLWithPath: filePath)),
                let loadedImage = UIImage(data: imageData) {
+                print("✅ QuizImageCard: Successfully loaded from path")
                 image = loadedImage
                 isLoading = false
+                hasFailed = false
+                onImageLoaded() // Notify parent that image loaded successfully
                 return
+            } else {
+                print("❌ QuizImageCard: Failed to load from path")
             }
         }
         
         // Fallback: Try to construct path from quiz ID (legacy local storage)
         let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let imagePath = documentsPath.appendingPathComponent("quiz_\(quiz.id.uuidString).jpg")
+        print("📁 QuizImageCard: Attempting fallback load from: \(imagePath.path)")
         
         if let imageData = try? Data(contentsOf: imagePath),
            let loadedImage = UIImage(data: imageData) {
+            print("✅ QuizImageCard: Successfully loaded from fallback path")
             image = loadedImage
+            isLoading = false
+            hasFailed = false
+            onImageLoaded() // Notify parent that image loaded successfully
+        } else {
+            print("❌ QuizImageCard: All load attempts failed")
+            Task {
+                await handleLoadFailure()
+            }
+        }
+    }
+    
+    private func handleLoadFailure() async {
+        await MainActor.run {
+            retryCount += 1
         }
         
-        isLoading = false
+        // If this is a recent quiz (created in last 5 minutes), retry after a delay
+        // This handles the case where the image is still uploading
+        let shouldRetry = await MainActor.run {
+            if let createdAt = quiz.createdAt,
+               Date().timeIntervalSince(createdAt) < 300, // 5 minutes
+               retryCount < 3 {
+                return true
+            }
+            return false
+        }
+        
+        if shouldRetry {
+            print("🔄 QuizImageCard: Retrying in 2 seconds (quiz is recent, image may still be uploading)...")
+            try? await Task.sleep(nanoseconds: 2_000_000_000) // 2 seconds
+            await MainActor.run {
+                loadImage()
+            }
+        } else {
+            // Give up after max retries or if quiz is old
+            await MainActor.run {
+                isLoading = false
+                hasFailed = true
+                onImageFailed() // Notify parent that image failed to load
+            }
+        }
     }
     
     private func formatDate(_ date: Date) -> String {

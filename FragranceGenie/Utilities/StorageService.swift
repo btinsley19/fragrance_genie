@@ -103,20 +103,60 @@ class StorageService {
     /// Note: For private buckets, this generates a fresh signed URL each time it's called.
     /// The image file itself is never deleted - only the URL expires, and we generate new ones on-demand.
     func downloadImage(from filePathOrUrl: String) async throws -> UIImage? {
+        print("📥 StorageService: downloadImage called with: \(filePathOrUrl)")
+        
         // Check if it's already a URL (legacy format or public bucket)
         if filePathOrUrl.hasPrefix("http://") || filePathOrUrl.hasPrefix("https://") {
+            print("🌐 StorageService: Detected HTTP/HTTPS URL, downloading directly...")
             guard let url = URL(string: filePathOrUrl) else {
+                print("❌ StorageService: Invalid URL format")
                 return nil
             }
-            let (data, _) = try await URLSession.shared.data(from: url)
-            return UIImage(data: data)
+            do {
+                let (data, response) = try await URLSession.shared.data(from: url)
+                if let httpResponse = response as? HTTPURLResponse {
+                    print("📡 StorageService: HTTP response status: \(httpResponse.statusCode)")
+                    if httpResponse.statusCode != 200 {
+                        print("❌ StorageService: HTTP error: \(httpResponse.statusCode)")
+                        return nil
+                    }
+                }
+                guard let image = UIImage(data: data) else {
+                    print("❌ StorageService: Failed to create UIImage from data")
+                    return nil
+                }
+                print("✅ StorageService: Successfully downloaded image from URL")
+                return image
+            } catch {
+                print("❌ StorageService: Error downloading from URL: \(error)")
+                throw error
+            }
         }
         
         // It's a file path - generate a fresh signed URL (for private buckets) or public URL (for public buckets)
         // This ensures we always have a valid URL, even if previous signed URLs expired
-        let url = try await getFileURL(filePath: filePathOrUrl)
-        let (data, _) = try await URLSession.shared.data(from: url)
-        return UIImage(data: data)
+        print("📁 StorageService: Detected file path, generating URL...")
+        do {
+            let url = try await getFileURL(filePath: filePathOrUrl)
+            print("🔗 StorageService: Generated URL: \(url.absoluteString)")
+            let (data, response) = try await URLSession.shared.data(from: url)
+            if let httpResponse = response as? HTTPURLResponse {
+                print("📡 StorageService: HTTP response status: \(httpResponse.statusCode)")
+                if httpResponse.statusCode != 200 {
+                    print("❌ StorageService: HTTP error: \(httpResponse.statusCode)")
+                    return nil
+                }
+            }
+            guard let image = UIImage(data: data) else {
+                print("❌ StorageService: Failed to create UIImage from data")
+                return nil
+            }
+            print("✅ StorageService: Successfully downloaded image from file path")
+            return image
+        } catch {
+            print("❌ StorageService: Error generating URL or downloading: \(error)")
+            throw error
+        }
     }
     
     /// Delete a quiz result image from Supabase Storage

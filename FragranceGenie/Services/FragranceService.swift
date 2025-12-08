@@ -236,18 +236,7 @@ class FragranceService: ObservableObject {
                 action_types: ["viewed", "saved"]
             )
             
-            // Use JSONEncoder to encode the struct, then decode to a dictionary
-            // This ensures proper encoding of all types including arrays
-            let encoder = JSONEncoder()
-            let jsonData = try encoder.encode(paramsStruct)
-            let jsonDict = try JSONSerialization.jsonObject(with: jsonData) as? [String: Any]
-            
-            guard let paramsDict = jsonDict else {
-                throw NSError(domain: "FragranceService", code: 500, userInfo: [NSLocalizedDescriptionKey: "Failed to encode RPC parameters"])
-            }
-            
             // The Supabase SDK needs the params to be Encodable, so we'll pass the struct directly
-            // But if that doesn't work, we can try using the encoded data directly
             let result = try await supabase
                 .rpc("get_trending_fragrances", params: paramsStruct)
                 .execute()
@@ -273,7 +262,6 @@ class FragranceService: ObservableObject {
             
             // Sort fragrances by action count (maintain order from trending query)
             let fragranceMap = Dictionary(uniqueKeysWithValues: fragrances.map { ($0.id, $0) })
-            let trendingMap = Dictionary(uniqueKeysWithValues: trending.map { ($0.fragranceId, $0.actionCount) })
             
             // Return fragrances in the order they appear in trending (sorted by action count)
             return trending.compactMap { trendingItem in

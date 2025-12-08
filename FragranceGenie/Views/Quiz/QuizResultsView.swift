@@ -292,14 +292,19 @@ struct QuizResultsView: View {
     private func saveImageToDatabase(quizId: UUID, image: UIImage) async {
         // Upload to Supabase Storage for persistence across devices and sessions
         do {
-            let publicUrl = try await StorageService.shared.uploadQuizResultImage(image: image, quizId: quizId)
+            print("📤 QuizResultsView: Starting image upload for quiz \(quizId)")
+            let filePath = try await StorageService.shared.uploadQuizResultImage(image: image, quizId: quizId)
             
-            // Update quiz with Supabase Storage URL
-            try await quizService.updateQuizImageUrl(quizId: quizId, imageUrl: publicUrl)
+            print("✅ QuizResultsView: Image uploaded successfully. File path: \(filePath)")
             
-            print("Successfully uploaded quiz image to: \(publicUrl)")
+            // Update quiz with Supabase Storage file path
+            try await quizService.updateQuizImageUrl(quizId: quizId, imageUrl: filePath)
+            
+            print("✅ QuizResultsView: Quiz updated with image URL: \(filePath)")
         } catch {
-            print("Failed to upload image to Supabase Storage: \(error)")
+            print("❌ QuizResultsView: Failed to upload image to Supabase Storage: \(error)")
+            print("   Error details: \(error.localizedDescription)")
+            
             // Fallback: Save locally as backup (but this won't persist across devices)
             if let imageData = image.jpegData(compressionQuality: 0.9) {
                 let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -308,9 +313,10 @@ struct QuizResultsView: View {
                 do {
                     try imageData.write(to: imagePath)
                     let localUrl = imagePath.absoluteString
+                    print("💾 QuizResultsView: Saved image locally as fallback: \(localUrl)")
                     try? await quizService.updateQuizImageUrl(quizId: quizId, imageUrl: localUrl)
                 } catch {
-                    print("Failed to save image locally: \(error)")
+                    print("❌ QuizResultsView: Failed to save image locally: \(error)")
                 }
             }
         }
