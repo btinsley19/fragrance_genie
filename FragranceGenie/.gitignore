@@ -56,3 +56,5 @@ scripts/analyze_accords.py
 *.swp
 *.swo
 *~
+
+final.csv
